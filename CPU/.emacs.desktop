@@ -1,0 +1,31 @@
+;; -*- mode: emacs-lisp; lexical-binding:t; coding: utf-8-emacs; -*-
+;; --------------------------------------------------------------------------
+;; Desktop File for Emacs
+;; --------------------------------------------------------------------------
+;; Created Wed Jun 10 21:29:47 2026
+;; Desktop file format version 208
+;; Emacs version 30.1
+
+;; Global section:
+(setq desktop-saved-frameset [frameset 1 (27178 14779 926129 0) (desktop . "208") "Joseph@DESKTOP-VVU8O8K" nil nil ((((minibuffer . t) (undecorated) (skip-taskbar) (font . "-outline-Courier New-regular-normal-normal-mono-17-*-*-*-c-*-iso8859-1") (border-width . 0) (internal-border-width . 0) (child-frame-border-width) (right-divider-width . 0) (bottom-divider-width . 0) (vertical-scroll-bars . right) (horizontal-scroll-bars) (foreground-color . "#ffffff") (background-color . "#000000") (mouse-color . "black") (border-color . "black") (screen-gamma) (line-spacing) (left-fringe . 8) (right-fringe . 8) (no-focus-on-map) (no-accept-focus) (no-special-glyphs) (alpha-background) (alpha) (menu-bar-lines . 1) (tab-bar-lines . 0) (height . 36) (tool-bar-lines . 2) (inhibit-double-buffering) (title) (icon-type) (auto-raise) (auto-lower) (cursor-type . box) (scroll-bar-width . 21) (scroll-bar-height . 21) (fullscreen) (z-group) (visibility . t) (scroll-bar-foreground . "#646464") (scroll-bar-background . "#1e1e1e") (display-type . color) (background-mode . dark) (cursor-color . "#ffffff") (font-parameter) (environment) (last-focus-update . t) (frameset--id . "0851-4609-E1F9-8011") (frameset--mini t . t) (width . 80) (modeline . t) (unsplittable) (left . 64) (top . 64) (icon-name) (display . "w32") (explicit-name) (tool-bar-position . top)) ((min-height . 8) (min-width . 10) (min-height-ignore . 6) (min-width-ignore . 6) (min-height-safe . 2) (min-width-safe . 2) (min-pixel-height . 160) (min-pixel-width . 100) (min-pixel-height-ignore . 120) (min-pixel-width-ignore . 60) (min-pixel-height-safe . 40) (min-pixel-width-safe . 20)) vc (pixel-width . 837) (pixel-height . 700) (total-width . 83) (total-height . 35) (normal-height . 1.0) (normal-width . 1.0) (combination-limit) (leaf (pixel-width . 837) (pixel-height . 360) (total-width . 83) (total-height . 18) (normal-height . 0.5285714285714286) (normal-width . 1.0) (buffer "main.cpp" (selected . t) (hscroll . 0) (fringes 8 8 nil nil) (margins nil) (scroll-bars nil 3 t nil 0 t nil) (vscroll . 0) (dedicated) (point . 286) (start . 1)) (prev-buffers ("*scratch*" 1 148))) (leaf (last . t) (pixel-width . 837) (pixel-height . 340) (total-width . 83) (total-height . 17) (normal-height . 0.4714285714285714) (normal-width . 1.0) (buffer "*GNU Emacs*" (selected) (hscroll . 0) (fringes 8 8 nil nil) (margins nil) (scroll-bars nil 3 t nil 0 t nil) (vscroll . 0) (dedicated) (point . 67) (start . 1)))))])
+(setq desktop-missing-file-warning nil)
+(setq tags-file-name nil)
+(setq tags-table-list nil)
+(setq search-ring nil)
+(setq regexp-search-ring nil)
+(setq register-alist nil)
+(setq file-name-history '("c:/Users/Joseph/source/repos/CPU/CPU/" "c:/Users/Joseph/source/repos/CPU/CPU/main.cpp"))
+
+;; Buffer section -- buffers listed in same order as in buffer list:
+(desktop-create-buffer 208
+  "c:/Users/Joseph/source/repos/CPU/CPU/main.cpp"
+  "main.cpp"
+  'c++-mode
+  '(font-lock-mode)
+  286
+  '(301 nil)
+  nil
+  nil
+  '((buffer-display-time 27178 14739 58363 0) (buffer-file-coding-system . undecided-dos))
+  '((mark-ring (286))))
+
