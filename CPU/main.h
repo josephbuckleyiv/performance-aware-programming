@@ -105,6 +105,7 @@ enum EffectiveAddressCalculationBits
 	EACBPDI = 0b011,
 	EACSI	 = 0b100,
 	EACDI   = 0b101,
+	DIRECTADDRESS = 0b110,
 	EACBP   = 0b110,
 	EACBX   = 0b111
 };
@@ -179,8 +180,6 @@ int main(int argc, char* argv[]);
 
 void ReadLine(std::vector<bool> vInstructionSet, unsigned int dwStart, Registers& pRegisters);
 
-int memoryBuffer[1024* 1024];
-
 // Overloaded print methods
 inline void PrintInstruction(RegToRegInstruction pInstruction);
 inline void PrintInstruction(ImmediateToRegInstruction pInstruction);
@@ -206,3 +205,12 @@ inline static const char* GetCodeString(InstructionCodeBits eInstruction, Distin
 inline static const char* GetRegisterString(Register eRegister);
 inline static InstructionCodeBits AssignOpcode(unsigned int dwInstruction);
 inline void PrintFinalRegisterValues( const Registers& pRegisters);
+
+inline void HandleMemory(Registers& pRegisters, RegToRegInstruction pInstruction);
+inline void HandleMemory(Registers& pRegisters, ImmediateToRegInstruction pInstruction);
+inline void LittleEndianStore(unsigned int address,unsigned int value);
+inline int LittleEndianLoad(unsigned int address);
+
+static int DoEffectiveAddressCalculation(Registers pRegisters, RegToRegInstruction pInstruction);
+
+static int DoEffectiveAddressCalculation(Registers pRegisters, ImmediateToRegInstruction pInstruction);
