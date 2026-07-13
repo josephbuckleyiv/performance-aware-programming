@@ -190,6 +190,8 @@ static void ProcessImmediateToRegisterInstruction(unsigned int dwInstruction, In
 static void ProcessImmediateInstruction(unsigned int dwInstruction, InstructionCodeBits eCode, unsigned int dwStart, std::vector<bool> bits,  Registers& pRegisters);
 static void ProcessJump(unsigned int dwInstruction, InstructionCodeBits dwCodeBits, unsigned int dwStart, std::vector<bool> bits,  Registers& pRegisters);
 
+static void DumpMemory();
+
 inline void Compute(RegToRegInstruction& pInstruction, Registers& pRegisters);
 inline void Compute(ImmediateToRegInstruction& pInstruction, Registers& pRegisters);
 inline void Compute(ImmediateInstruction& pInstruction, Registers& pRegisters);

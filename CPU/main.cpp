@@ -3,6 +3,7 @@
 
 
 #include <iostream>
+#include <cstdio>
 #include <sstream>
 #include <bitset>
 #include "main.h"
@@ -14,7 +15,7 @@ unsigned char memory[1024 * 1024];
 int main(int argc, char* argv[] )
 {
 	
-	std::string szFileName = "C:\\Users\\Joseph\\source\\repos\\CPU\\CPU\\Test\\memaddloop";//argv[1];
+	std::string szFileName = "C:\\Users\\Joseph\\source\\repos\\CPU\\CPU\\Test\\estcycles";//argv[1];
 
 	FILE* pInstructionSet;
 	fopen_s(&pInstructionSet, szFileName.c_str(), "rb");
@@ -46,6 +47,8 @@ int main(int argc, char* argv[] )
 		ReadLine(vBits, 8*registers.ip, registers);
 	}
 	PrintFinalRegisterValues(registers);
+	DumpMemory();
+	
 	while (true) {}
 }
 
@@ -65,11 +68,9 @@ void ReadLine(std::vector<bool> bits, unsigned int dwStart, Registers& pRegister
 		dwByte++;
 	}
 	dwStart += INSTRUCTION_LENGTH;
-	std::cout << dwInstruction << std::endl;
 
 	InstructionCodeBits eOpcode = (InstructionCodeBits) AssignOpcode(dwInstruction);
 	bool bExit = false;
-	std::cout << "VALUE OF DX : " << pRegisters.dx << std::endl;
 	while (!bExit)
 	{
 		switch (eOpcode)
@@ -184,6 +185,7 @@ inline static std::string GetLocation(RegToRegInstruction pInstruction)
 
 		if (pInstruction.eRM == DIRECTADDRESS)
 	        {
+		  std::cout << "DIRECT_ADDRESs" << std::endl;
 		  oss << "[" << ( pInstruction.dwDisplacement > 0 ? std::to_string(pInstruction.dwDisplacement) : "") << "]";
 		}
 		else
@@ -658,8 +660,8 @@ static void ProcessRegisterToRegisterInstruction(unsigned int dwInstruction, Ins
 	pRegister.eReg = (Register)(((dwRegisters >> 3) & 0x0007) + (pInstruction.bWide ? 0 : 8));
 	pRegister.eRM = (Register)((((dwRegisters) & 0x0007)));
 
-	bool bDispLo = pRegister.bMod == 0b01 || pRegister.bMod == 0b10;
-	bool bDispHi = pRegister.bMod == 0b10;
+	bool bDispLo = ( pRegister.bMod == 0b00 && pRegister.eRM == DIRECTADDRESS ) || pRegister.bMod == 0b01 || pRegister.bMod == 0b10;
+	bool bDispHi = ( pRegister.bMod == 0b00 && pRegister.eRM == DIRECTADDRESS ) ||  pRegister.bMod == 0b10;
         
          
 
@@ -692,12 +694,14 @@ static void ProcessRegisterToRegisterInstruction(unsigned int dwInstruction, Ins
 		}
 		dwStart += INSTRUCTION_LENGTH;
 	}
-
+	std::cout << dwOffset << std::endl;
 	pInstruction.dwDisplacement = dwOffset;
 	pInstruction.eMod = pRegister.bMod;
 	pInstruction.eReg = pRegister.eReg; // : pRegister.eRM;
 	pInstruction.eRM = pRegister.eRM; // : pRegister.eReg;
 
+	std::cout << "HERE!" << std::endl;
+	std::cout << pInstruction.eMod << std::endl;
 	// Print Reg-To-Reg mov
 	pRegisters.ip += (bDispHi) ? 4 : (bDispLo ? 3 : 2);
         
@@ -731,7 +735,6 @@ static void ProcessImmediateToRegisterInstruction(unsigned int dwInstruction, In
 		++dwByte;
 	}
 	dwStart += INSTRUCTION_LENGTH;
-	std::cout << "HEREEEE " <<std::endl;
 	pInstruction.eMod = (ModBits)((dwRegisters >> 6) & 0x0003);
 	pInstruction.eDistinguisher = (Distinguisher)((dwRegisters >> 3) & 0x0007);
 	pInstruction.eRM = (Register)((((dwRegisters) & 0x0007)));
@@ -885,7 +888,6 @@ static void ProcessImmediateInstruction(unsigned int dwInstruction, InstructionC
 	pRegisters.ip += (pInstruction.bWide) ? 3 : 2;
 	Compute(pInstruction, pRegisters);
 
-	std::cout << "CURRENT VALUE OF REG DI" << pRegisters.dx << std::endl;
 	PrintInstruction(pInstruction);
 }
 
@@ -946,8 +948,6 @@ inline void Compute(RegToRegInstruction& pInstruction, Registers& pRegisters)
 		  
 			size_t dwDestRegIndex = (size_t)pInstruction.eReg;
 			size_t dwSourceRegIndex = (size_t)pInstruction.eRM;
-			std::cout << "VALUE OF DX : " << pRegisters.dx << std::endl;
-			std::cout << pRegisters.aReg[dwDestRegIndex]<< " " <<  pRegisters.aReg[dwSourceRegIndex] << std::endl; 
 			ComputeFlags(pRegisters.aReg[dwDestRegIndex] - pRegisters.aReg[dwSourceRegIndex], pRegisters);
 
 		}
@@ -955,8 +955,6 @@ inline void Compute(RegToRegInstruction& pInstruction, Registers& pRegisters)
 		{
 			size_t dwDestRegIndex = (size_t)pInstruction.eRM;
 			size_t dwSourceRegIndex = (size_t)pInstruction.eReg;
-			std::cout <<dwDestRegIndex << " : " << dwSourceRegIndex << std::endl;                       std::cout << "VALUE OF DX : " << pRegisters.dx << std::endl;
-			std::cout << pRegisters.aReg[dwDestRegIndex] << ": " <<  pRegisters.aReg[dwSourceRegIndex] << std::endl;
 			ComputeFlags(pRegisters.aReg[dwDestRegIndex] - pRegisters.aReg[dwSourceRegIndex], pRegisters);
 		}
 		break;
@@ -968,8 +966,7 @@ inline void Compute(ImmediateToRegInstruction& pInstruction, Registers& pRegiste
 	switch (pInstruction.eCode)
 	{
 	case MOVIMMEDIATETOREG:
-	  std::cout << "HELLO" << std::endl;
-		break;
+	  		break;
 	case ADDCMPSUBIMMEDIATETOREG:
 		unsigned int dwIndex;
 		switch (pInstruction.eDistinguisher)
@@ -1002,8 +999,6 @@ inline void Compute(ImmediateInstruction& pInstruction, Registers& pRegisters)
 	{
 	case MOVIMMEDIATE:
 		dwIndex = (size_t)pInstruction.eRegister;
-		std::cout << "INDEX : " << dwIndex << std::endl;
-		std::cout << "VALUE TO STORE : " << pInstruction.dwValue << std::endl;
 		pRegisters.aReg[dwIndex] = (unsigned int)pInstruction.dwValue;
 		break;
 	case ADDIMMEDIATE:
@@ -1030,13 +1025,8 @@ inline void Compute(JumpInstruction& pInstruction, Registers& pRegisters)
 	  
 		if (!(pRegisters.flags & 0x0001))
 		{
-		       std::cout
-		<< "Zero Flag :" << ((pRegisters.flags & 0x0001) ? "True" : "False") << std::endl
-		<< "Sign Flag :" << ((pRegisters.flags & 0x0002) ? "True" : "False") << std::endl;
-		       
 		
 			pRegisters.ip += (pInstruction.dwOffset > 128) ? ( pInstruction.dwOffset - 256) : pInstruction.dwOffset;
-			std::cout << "0x" << pRegisters.ip << std::endl;
 		}
 	}
 }
@@ -1069,7 +1059,6 @@ inline void ComputeFlags(unsigned int dwVal, Registers& pRegisters)
 void HandleMemory(Registers& pRegisters, RegToRegInstruction pInstruction)
 {
 
-  std::cout << "VALUE OF DX " << pRegisters.dx << std::endl;
   if (pInstruction.eMod == NoDisplacementOrEAC) return;
   // This is a load
   if (pInstruction.bDest)
@@ -1170,7 +1159,6 @@ void HandleMemory(Registers& pRegisters, RegToRegInstruction pInstruction)
 	}
 	case EACBX:
 	{
-	  std::cout << "bx : " << pRegisters.bx << "; displace: " << pInstruction.dwDisplacement << std::endl;
 	  return pRegisters.bx + pInstruction.dwDisplacement;
 	}
 	}
@@ -1188,7 +1176,6 @@ void HandleMemory(Registers& pRegisters, ImmediateToRegInstruction pInstruction)
   //else
     //{
   if (pInstruction.eMod == NoDisplacementOrEAC) return;
-  std::cout << "ENCARA MESSI" << std::endl;
   unsigned int dwDisplacement = DoEffectiveAddressCalculation(pRegisters, pInstruction);  
       LittleEndianStore(dwDisplacement, pInstruction.dwValue);
       //}
@@ -1197,11 +1184,9 @@ void HandleMemory(Registers& pRegisters, ImmediateToRegInstruction pInstruction)
 int LittleEndianLoad(unsigned int dwLoad)
 {
 
-  std::cout << "[LITTLEENDIAN] LOAD YAY!" << std::endl;
   unsigned int dwLoadedValue;
   unsigned int dwMoveSize = 16; // 1, 2, 4 and is generally specified by the movb, movq instruction
 
-  std::cout << "MEMORY ACCESS " << dwLoad << " " << (int)memory[dwLoad] << " " << (int)memory[dwLoad] << std::endl;
   int returnValue = (memory[dwLoad+1] << 8) | memory[dwLoad];
 
   return returnValue;
@@ -1210,7 +1195,6 @@ int LittleEndianLoad(unsigned int dwLoad)
 void LittleEndianStore(unsigned int dwDisplacement, unsigned int dwValue)
 {
   
-  std::cout << "[LITTLEENDIAN] STORE YAY!" << std::endl;
   unsigned int highByte = (dwValue >> 8) & 0x0000FFFF;
   unsigned int lowByte  = (dwValue) & 0x0000FFFF;
   
@@ -1218,7 +1202,6 @@ void LittleEndianStore(unsigned int dwDisplacement, unsigned int dwValue)
   memory[dwDisplacement] = lowByte;
   memory[dwDisplacement + 1] = highByte;
 
-  std::cout << "STORED VALUE: " << dwDisplacement << lowByte << " " << highByte << dwValue << std::endl;
 }
 
 void PrintFinalRegisterValues(const Registers& registers)
@@ -1238,4 +1221,24 @@ void PrintFinalRegisterValues(const Registers& registers)
 		<< "Sign Flag :" << ((registers.flags & 0x0002) ? "True" : "False") << std::endl;
 	std::cout
 		<< "IP: " << ((registers.ip)) << std::endl;
+}
+
+
+void DumpMemory()
+{
+   	std::string szFileName = "C:\\Users\\Joseph\\source\\repos\\CPU\\CPU\\myrectangle.data";//argv[1];
+
+	// Delete the file
+	remove(szFileName.c_str());  // Delete the file
+
+	FILE* pRectangleFile;
+	fopen_s(&pRectangleFile, szFileName.c_str(), "wb");
+	for (unsigned int dwInd = 0; dwInd < 1024 * 1024; ++dwInd)
+	{
+	  fputc(memory[dwInd], pRectangleFile);
+	}
+
+	fclose(pRectangleFile);
+
+
 }
