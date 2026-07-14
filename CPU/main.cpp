@@ -1,7 +1,4 @@
 
-\
-
-
 #include <iostream>
 #include <cstdio>
 #include <sstream>
@@ -141,7 +138,8 @@ inline void PrintInstruction(RegToRegInstruction pInstruction)
 			<< (pInstruction.bDest ? GetRegisterString(pInstruction.eReg) : GetLocation(pInstruction)).c_str()
 			<< ", "
 			<< (pInstruction.bDest ? GetLocation(pInstruction).c_str() : GetRegisterString(pInstruction.eReg))
-			<< std::endl;
+			<< " CLOCKS: " << " +" << ComputeClocks(pInstruction)
+			<<  std::endl;
 }
 
 inline void PrintInstruction(ImmediateInstruction pInstruction)
@@ -152,6 +150,7 @@ inline void PrintInstruction(ImmediateInstruction pInstruction)
 		<< GetRegisterString(pInstruction.eRegister)
 		<< ", "
 		<< pInstruction.dwValue
+	        << " CLOCKS +" << ComputeClocks(pInstruction)
 		<< std::endl;
 }
 
@@ -163,6 +162,7 @@ inline void PrintInstruction(ImmediateToRegInstruction pInstruction)
 		<< GetLocation(pInstruction)
 		<< ", "
 		<< pInstruction.dwValue
+	        << " CLOCKS +" << ComputeClocks(pInstruction)
 		<< std::endl;
 }
 
@@ -887,7 +887,7 @@ static void ProcessImmediateInstruction(unsigned int dwInstruction, InstructionC
 
 	pRegisters.ip += (pInstruction.bWide) ? 3 : 2;
 	Compute(pInstruction, pRegisters);
-
+        
 	PrintInstruction(pInstruction);
 }
 
@@ -1221,6 +1221,113 @@ void PrintFinalRegisterValues(const Registers& registers)
 		<< "Sign Flag :" << ((registers.flags & 0x0002) ? "True" : "False") << std::endl;
 	std::cout
 		<< "IP: " << ((registers.ip)) << std::endl;
+}
+
+int ComputeClocks(RegToRegInstruction pInstruction)
+{
+  int dwCycleCount = 0;
+  if (pInstruction.eMod == 0b11)
+  {
+    if ( pInstruction.eCode == MOVREGTOREG)
+    {
+         dwCycleCount+=2;
+    }
+    else if (pInstruction.eCode == ADDREGTOREG)
+    {
+	dwCycleCount+=3;
+    }
+     
+  }
+  else
+  {
+    if (pInstruction.bDest)
+    {
+       if ( pInstruction.eCode == MOVREGTOREG)
+	{
+	  dwCycleCount+=8;
+	}
+       else if (pInstruction.eCode == ADDREGTOREG)
+	{
+	  dwCycleCount+=9;
+	}
+      
+
+    }
+    else
+      {
+
+	if ( pInstruction.eCode == MOVREGTOREG)
+	{
+	  dwCycleCount+=9;
+	}
+       else if (pInstruction.eCode == ADDREGTOREG)
+	{
+	  dwCycleCount+=16;
+	}
+       
+      }
+
+    if (pInstruction.eMod == 0b00 && pInstruction.eRM == DIRECTADDRESS)
+      {
+	dwCycleCount +=6; // DISPLACEMENT ONLY
+      }
+    else if (pInstruction.eMod == 0b00 && pInstruction.eRM != DIRECTADDRESS)
+      {
+	if (pInstruction.eRM == EACBP || pInstruction.eRM == EACBX || pInstruction.eRM == EACSI || pInstruction.eRM == EACDI)
+	  {
+
+            dwCycleCount +=5; // Base or index only
+
+	  }
+	else
+	  {
+	    dwCycleCount += 7;// BASE + INDEX CASE
+	 }
+       }
+    else
+     {
+       if (pInstruction.eRM == EACBP || pInstruction.eRM == EACBX || pInstruction.eRM == EACSI || pInstruction.eRM == EACDI)
+	 {
+	   std::cout << "HERE" << pInstruction.eMod  << std::endl;
+	   if ( pInstruction.dwDisplacement == 0 )
+	     {
+	       dwCycleCount+= 5;
+	     }
+	   else
+	     {
+              dwCycleCount += 9;
+	     }
+	      
+	 }
+       else
+	 {
+
+           dwCycleCount +=11;
+	 }
+       
+     }
+
+  }
+
+
+
+  return dwCycleCount;
+}
+
+int ComputeClocks(ImmediateToRegInstruction pInstruction)
+{
+  int dwCycleCount = 0;
+
+
+  return dwCycleCount;
+}
+
+int ComputeClocks(ImmediateInstruction pInstruction)
+{
+  int dwCycleCount = 0;
+
+
+  return dwCycleCount;
 }
 
 
